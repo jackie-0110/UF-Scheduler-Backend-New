@@ -6,6 +6,7 @@ import { handleSearch } from "./search";
 import { handleCalendarFeed, handleResetFeed, handleSaveCalendar } from "./calendar";
 import { handleGoogleSignIn, handleMe, handleSignOut } from "./auth";
 import { handleGetData, handlePutData } from "./data";
+import { handleFeedback } from "./feedback";
 
 export type { Env };
 
@@ -47,6 +48,8 @@ export default {
         response = await handleSaveCalendar(request, env);
       } else if (request.method === "POST" && url.pathname === "/api/calendar/reset") {
         response = await handleResetFeed(request, env);
+      } else if (request.method === "POST" && url.pathname === "/api/feedback") {
+        response = await handleFeedback(request, env);
       } else if (request.method === "POST" && url.pathname === "/generate_a_list") {
         response = await handleGraph(request, env);
       } else {
