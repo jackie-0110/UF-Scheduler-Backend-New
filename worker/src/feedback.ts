@@ -59,3 +59,29 @@ export async function handleFeedback(request: Request, env: Env): Promise<Respon
     .run();
   return json({ ok: true });
 }
+
+const isAdmin = (email: string, env: Env) =>
+  (env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase());
+
+/** GET /api/feedback: the newest reports, for admins only. */
+export async function handleListFeedback(request: Request, env: Env): Promise<Response> {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "sign in first" }, 401);
+  if (!isAdmin(user.email, env)) return json({ error: "not allowed" }, 403);
+  await ensureTable(env);
+  const { results } = await env.DB.prepare(
+    "SELECT id, kind, message, email, context, created_at FROM feedback ORDER BY id DESC LIMIT 200"
+  ).all<{ id: number; kind: string; message: string; email: string; context: string; created_at: number }>();
+  return json({
+    feedback: results.map((r) => ({ ...r, context: JSON.parse(r.context || "{}") })),
+  });
+}
+
+/** DELETE /api/feedback/{id}: clears a report once it's dealt with. */
+export async function handleDeleteFeedback(id: number, request: Request, env: Env): Promise<Response> {
+  const user = await currentUser(request, env);
+  if (!user || !isAdmin(user.email, env)) return json({ error: "not allowed" }, 403);
+  await ensureTable(env);
+  await env.DB.prepare("DELETE FROM feedback WHERE id = ?").bind(id).run();
+  return json({ ok: true });
+}
