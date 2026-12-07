@@ -4,6 +4,8 @@ export interface Env {
   ALLOWED_ORIGINS: string;
   // OAuth client ID from Google Cloud; public, so it lives in wrangler vars
   GOOGLE_CLIENT_ID?: string;
+  // comma-separated emails that can read feedback; a secret so it stays out of the repo
+  ADMIN_EMAILS?: string;
 }
 
 export const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
